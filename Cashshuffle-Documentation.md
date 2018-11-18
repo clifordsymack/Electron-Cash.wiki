@@ -394,6 +394,43 @@ They are as follows:
 * get_strs()
 * clear_packets()
 
+## coin.py
 
+This file contains the Coin class which is a class for interacting with the blockchain.
 
+#### getaddressunspent()
+
+This function returns the UTXO list of any address.  In our implementation, this is a walletless server query.  Results are not verified by SPV.
+
+#### check_inputs_for_sufficient_funds()
+
+This function checks the blockchain for sufficient funds on the transaction inputs.  It takes a public key and then gets a list of unspent UTXO, and then calculates the funds available. 
+
+#### get_coins()
+
+This function returns the coins (utxo) as an object in the wallet based on the public key.
+
+#### make_unsigned_transaction()
+
+This function generates an unsigned bitcoin transaction.
+
+#### get_transaction_signature()
+
+This function generates a signature for a bitcoin transaction.
+
+#### add_transaction_signatures()
+
+This function adds signatures (from all players) to a bitcoin transaction.
+
+#### verify_tx_signature()
+
+This function verifies signatures on a bitcoin transaction.
+
+#### broadcast_transaction()
+
+This function broadcasts a transaction to the bitcoin network.
+
+#### verify_signature()
+
+This function verifies a message (rather than a transaction) signature.
 
