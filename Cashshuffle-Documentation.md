@@ -13,5 +13,270 @@ Cashshuffle plugin contains the number of parts:
 8. `servers.json` -  list of servers for shuffling
 9. `messages_pb2` - automatically generated file from protobuf specification. It is used only indirectly via `messages.py`
 
+## coin_shuffle.py
+
+This python file contains a single class called Round.  A round is a cycle of coin shuffle protocol (as opposed to the CashShuffle protocol).  Before utilizing this class, the wallet needs to select a coin to shuffle, and then find appropriate mixing partners (aka players) using the CashShuffle server (this happens in the client.py code).  Once the pool of players is set up, the coin shuffle protocol can begin.  
+
+This code is very fundamental to the entire process, as it implements coin shuffle as per the paper: https://crypsys.mmci.uni-saarland.de/projects/CoinShuffle/coinshuffle.pdf  Please note that it is possible to go through several rounds of the coinshuffle protocol for a single shuffle because failed rounds can occur until they have eliminated malicious players.
+
+The Round object is instantiated in the start_protocol function in the ProtocolThread class in client.py.  After being instantiated, the start_protocol function of Round is called, which is the entry point for its functionality.
+
+This is a big file, and we can roughly divide it into 6 sections:
+ 
+* main loop functions
+* coinshuffle protocol phases
+* blame handling
+* functions for working with players
+* functions for handling messages
+* misc functions 
+
+
+### Main loop functions
+
+The round class is a state machine that contains an “inbox” of messages.  The main loop checks for new messages in the inbox, and then processes them.
+
+#### start_protocol()
+
+This function is the entry point.  It will being the coinshuffle protocol by broadcasting a new key, and then entering the protocol loop.
+
+
+#### protocol_loop()
+
+This function calls inchan_to_inbox() to get any new messages, then process_inbox() to process the messages.  It repeats this 2-step process until the round is done.
+
+#### inchan_to_inbox()
+
+This function reads from incoming channels, tries to parse the incoming message, and then stores the information in the inbox.
+
+#### process_inbox()
+
+This function checks for new messages in the inbox and then executes one of the 6 coinshuffle phases.
+
+### Coinshuffle Protocol phases
+
+There are 6 distinct phases defined in the coinshuffle protocol, and there is a function for each one.  The state machine (the Round object) sets its phase variable in order to indicate which phase it should proceed to after a function is completed. 
+
+#### process_announcement()
+
+
+This function implements processing of messages on announcement phase (phase #1)
+
+ It does the following:
+
+1. Check if inbox is complete (it means player got all messages of announcement phase of the protocol from all other players including himself)
+
+
+2. Parse the messages in the inbox of announcement phase and extracts encryption keys and change addresses
+
+
+3. If there are all keys a gathered player goes to the next phase (shuffling)
+
+
+4. If player is first player it encrypt his address and send it to the next player.
+
+#### process_shuffling()
+
+This function implements processing of messages on shuffling phase (phase #2)
+
+It does the following:
+
+
+1. There are 2 code paths within this function: one path if the player is the last player, and the path if the player is not the last player.  In both paths, we will first make sure that the message comes from the previous player, and then decrypt all new addresses with our own decryption key.
+
+2. If the player is the last player, we will then go to the next phase ("broadcast outputs").  
+
+3. If we are not the last player, we will add our own new address to the packet, shuffle it, and encrypt it...and additional check to make sure the cyphertexts from others are different, before going to the “broadcast outputs” phase.  
+
+4. If this check of the cyphertext fails and they are not different, we will instead call the special function skipped_equivocation_check, which leads to a blame phase.
+
+
+
+#### process_broadcast_output()
+
+
+This function performs processing of messages on the "Broadcast Outputs" phase (phase #3)
+
+It does the following: 
+
+1. Check if message is from the last player (only the last player can broadcast outputs)
+
+2. get outputs from the message
+
+3. Check if players address is in new addresses. If it is not run, skipped_equivocation_check.
+
+4. Set the next phase to go to as ('Equivocation Check').
+
+5. Compute hash of outputs string and broadcast it
+
+
+#### process_equivocation_check()
+
+This function implements processing of messages on Equivocation Check phase(phase # 4)
+
+It does the following:
+
+1. Check if inbox for this phase is complete
+
+
+2. Verify if hashes from all players are the same. If it is not goes to the blame phase
+
+3. If hashes are the same it sets the next phase as  verification and submission phase
+
+4. It makes a unsigned transaction, compute players inputs signature for this tracnsaction and broadcast it
+
+#### process_verification_and_submission()
+
+
+This function implements processing of messages on verification and submission phase (phase # 5)
+
+It does the following:
+
+
+1. Check if all players send its signatures
+
+2. Verify the tx signature of all players. If there is a wrong signature go to the blame phase.
+
+3. Make signed transaction and broadcast it
+
+4. Set done flag.
+
+
+#### process_blame()
+
+
+This function implements processing the messages on the blame phase (phase # 6)
+
+It does the following:
+
+1. get the blame reason from the blame message
+2. process the message depending on the blame reason by calling one of 4 other functions specific to the blame reason (see blame handling section below)
+
+### Blame handling
+
+#### process_blame_insufficient_funds()
+
+
+This function implements processing of messages on blame phase due to insufficient funds from one of the users.  We check for insufficient funds before starting the protocol phases and go immediately to the blame phase and get to this function if this is the case.  
+
+
+It does the following:
+
+1. Ensure that all players share the blame message
+2. Check if blame reason is the same for messages from all players
+
+3. Send ban message to server for excluding the player with insufficient funds from round
+
+4. restart the round with broadcasting the new key
+
+
+#### process_blame_equivocation_failure() 
+
+This function implements processing of messages on blame phase because of equivocation failure.  
+
+It does the following:
+
+1. Get messages from every player
+
+2. Restore what messages were sent and what messages was received
+
+3. Find if some player broadcast not the same values to the different players
+
+4. If there is a cheater - cheater is banned
+
+5. Protocol starts without cheater
+
+
+#### process_blame_shuffle_failure()
+
+ This function process messages on the blame phase reasoned by shuffle failure
+ 
+It does the follows:
+ 
+1. If message comes from only one player it performs skipped equivocation check
+2. If message comes from all players it check all hashes from all players.
+3. If hashes is not the same it terminates the protocol with error
+4. If all hashes is the same it process blame and equivocation failure
+
+
+#### process_blame_shuffle_and_equivocation_failure()
+
+ 
+This function implements processing of messages in blame and equivocation failure case
+
+It does the follows:
+        
+1. It got all messages from other players and checking it for correct shuffling
+        
+2. If there is a cheater it exclude cheater from players, ban it and starts protocol with key broadcasting
+      
+
+
+### Functions for working with players
+
+There are some helper functions to fetch the first, last, next, and previous player, and the “last to previous” which returns players in reverse order from last to previous.
+
+* first_player()
+* last_player()
+* next_player()
+* previous_player()
+* last_to_previous()
+
+### Functions for handling messages
+
+#### check_for_signatures()
+
+Check for signature in packets in the messages object.
+
+#### ban_the_liar()
+
+Send message to server for banning the player which verification key is accused 
+
+#### send_message()
+        
+Send the message to specified destination.  If destination not specified, sends to all
+
+#### log_message()
+
+Sends message from current player to log channel 
+
+### Misc functions
+
+
+#### blame_insufficient_funds()
+
+
+This function is called at the beginning of the process and makes sure that all players have enough funds.  Not to be confused with process_blame_insufficient_funds()
+
+#### broadcast_new_key()
+
+This function happens whenever we start the new process. It generates a new key pair for encryption and broadcasts it.   This is later used by all players in phase 2.
+
+#### encrypt_new_address()
+
+This function encrypts the user’s output address 
+
+#### different_ciphertexts()
+
+This function is called in phase 2 (shuffling) and checks to see if the cyphertexts are all the same or different.
+
+#### is_inbox_complete()
+
+This function checks if the inbox for the selected phase is complete.
+
+#### skipped_equivocation_check()
+
+A function which is the exit point for some protocol phases when a blame condition occurs.  It sends a message with a hash of the encryption keys of all the players to the server and then continues to the blame phase.
+
+#### check_for_blame()
+
+
+A function that checks for messages in the blame phase in the inbox
+
+#### check_reasons_and_accused()
+
+This function checks if all blame messages from players have the same reason and the accused player is in the players list
+
+
+
 
 
