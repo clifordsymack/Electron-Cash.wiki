@@ -434,3 +434,95 @@ This function broadcasts a transaction to the bitcoin network.
 
 This function verifies a message (rather than a transaction) signature.
 
+## client.py 
+
+This file performs two primary functions, each encapsulated in their own class.  
+
+The BackgroundShufflingThread class is responsible for getting unshuffled UTXO from the wallet and initiating a shuffling for each by calling the ProtocolThread class.
+
+The ProtocolThread class is responsible for putting a UTXO into a shuffling round by communicating with the CashShuffle server.  Once a pool of players has been established, the participants can start the CoinShuffle protocol (see coin_shuffle.py).
+
+### BackgroundShufflingThread class:
+
+#### __init__()
+
+The initialization function.
+
+#### run()
+
+This function is the main entry point for this object.  We continuously loop until we get a stop signal, and sleep for a brief pause to prevent overload.  Each time the loop runs, we check every “scale” (every size coin we are shuffling) and call process_protocol_messages to process that size coin.
+
+#### get_coin_for_shuffling()
+
+This function gets an individual unshuffled coin from the wallet layer for the specified size and returns it as a coin object.
+
+#### stop_protocol_thread()
+
+This function is responsible for unfreezing a coin associated with this thread.
+
+#### process_protocol_messages()
+
+This function handles error messages.
+
+#### make_protocol_thread()
+
+This function gets the public and private key for a coin, grabs an output and change address from the wallet and invokes the CashShuffle protocol by calling the ProtocolThread class.
+
+#### check_for_threads()
+
+This function loops through the various coin sizes, gets an appropriate coin for shuffling, freezes it in the wallet, and then calls make_protocol_thread to kick off the cash shuffle protocol for that coin.
+
+#### watchdog_checkout()
+
+This function is responsible for restarting an unresponsive thread.
+
+#### join()
+
+This function join the background shuffling process with main process of Window Application. In other words this function terminate background shuffling process. 
+
+### ProtocolThread class
+
+
+#### not_time_to_die()
+
+This is a decorator function used by the next 5 functions in the class to allow terminiation if the ‘done’ event wrapper is set.
+
+#### register_on_the_pool()
+
+This function tries to register a player on the pool.
+
+#### wait_for _announcement()
+
+This function waits for announcement messages from other pool
+
+#### share_the_key()
+
+This method shares the verification keys among the players in the pool
+
+#### gather_the_keys()
+
+This method gather the verification keys from other players in the pool
+
+#### start_protocol()
+
+This method starts the Coinshuffle protocol thread via the Round object from coin_shuffle.py
+
+#### run()
+
+this method trying to run the round and catch possible problems with it. This method run in the mainloop of Application in qt.py via Thread.start() method
+
+#### stop()
+
+This method stops the protocol threads
+
+#### join()
+
+This method Joins the protocol thread
+
+#### is_protocol_done()
+
+Check if done
+
+#### keys_from_priv()
+
+Returns public key from private key
