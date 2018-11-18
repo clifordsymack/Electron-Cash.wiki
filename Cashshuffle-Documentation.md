@@ -276,6 +276,123 @@ A function that checks for messages in the blame phase in the inbox
 
 This function checks if all blame messages from players have the same reason and the accused player is in the players list
 
+## messages.py
+
+This file contains one class, the Messages class.
+
+A message object consists of signed packets. Signed packets contains of a signature plus the contents of some message structure that can have different fields.
+
+This class has a large number of functions.  Some perform core functionality and others are minimal helper functions.
+ 
+
+#### blame_reason()
+
+ This method returns the number of blame reason by its name
+ It is needed for using with protobuf Blame reasons enumerator
+
+
+#### make_greeting()
+
+This method makes a greeting message for entering the pool with verification_key
+
+#### form_all_packets()
+
+This method forms a packet to send that includes sender and receiver keys, the session id, the number of players in the pool, and phase of the protocol. 
+
+
+#### general_blame()
+
+This function sends a general blame message using the verification key of the blame who is accused of blame and the reason for the blame.
+
+
+ 
+#### blame_the_liar()
+
+This function sends a specific LIAR message
+
+#### blame_insufficient_funds()
+
+This function sends a blame message for a user who has insufficient funds. 
+  
+
+#### blame_equivocation_failure()
+
+
+This function sends a blame message for a user who has a mismatched hash.
+
+
+#### blame_missing_output()
+
+
+This function sends a blame message for a user who doesn’t provide an output address.
+
+#### blame_shuffle_failure()
+
+This function sends a SHUFFLEFAILURE message.
+
+#### blame_shuffle_and_equivocation_failure()
+
+
+This function sends a SHUFFLEANDEQUIVOCATIONFAILURE message.
+
+#### blame_invalid_signature()
+ 
+This function sends a blame message for a user who has an invalid signature.
+
+#### blame_wrong_transaction_signature()
+ 
+
+This function sends a blame message for a user who has a signature for the wrong transaction.
+ 
+#### add_encryption_key()
+
+This function adds encryption keys at the announcement stage using a serialized encryption key.
+
+#### add_inputs()
+
+This functions adds inputs to a new bitcoin, specifying a bitcoin public key and an array of hashes. 
+ 
+#### get_new_addresses()
+
+
+This function extracts new addresses from packets.  
+
+#### encryption_keys_count()
+
+This function counts the number of encryption keys.
+
+
+The remaining functions are mostly minimal and all deal with packets.  Extracting or adding keys or hashes from packets, adding signatures or strings to packets, shuffling the packets, getting the phase or blame reason from the packets, etc.  
+
+They are as follows:
+
+
+* get_hashes()
+* add_str()
+* add_hash()
+* add_signatures()
+* shuffle_packets()
+* get_session()
+* get_number()
+* get_encryption_key()
+* get_address()
+* get_from_key()
+* get_to_key()
+* get_phase()
+* get_hash()
+* get_str()
+* get_inputs()
+* get_signatures()
+* get_blame_reason()
+* get_accused_key()
+* get_invalid_packets()
+* get_public_key()
+* get_decryption_key()
+* get_signatures_and_packets()
+* get_players()
+* get_blame()
+* get_strs()
+* clear_packets()
 
 
 
