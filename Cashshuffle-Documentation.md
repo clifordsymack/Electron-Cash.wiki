@@ -285,70 +285,70 @@ A message object consists of signed packets. Signed packets contains of a signat
 This class has a large number of functions.  Some perform core functionality and others are minimal helper functions.
  
 
-#### blame_reason()
+#### blame_reason(name)
 
  This method returns the number of blame reason by its name
  It is needed for using with protobuf Blame reasons enumerator
 
 
-#### make_greeting()
+#### make_greeting(verification_ket, amount)
 
 This method makes a greeting message for entering the pool with verification_key
 
-#### form_all_packets()
+#### form_all_packets(eck, session, number, vk_from, vk_to, phase)
 
 This method forms a packet to send that includes sender and receiver keys, the session id, the number of players in the pool, and phase of the protocol. 
 
 
-#### general_blame()
+#### general_blame(reason, accused)
 
 This function sends a general blame message using the verification key of the blame who is accused of blame and the reason for the blame.
 
 
  
-#### blame_the_liar()
+#### blame_the_liar(accused)
 
 This function sends a specific LIAR message
 
-#### blame_insufficient_funds()
+#### blame_insufficient_funds(offender)
 
 This function sends a blame message for a user who has insufficient funds. 
   
 
-#### blame_equivocation_failure()
+#### blame_equivocation_failure(accused, invalid_packets=None)
 
 
 This function sends a blame message for a user who has a mismatched hash.
 
 
-#### blame_missing_output()
+#### blame_missing_output(accused)
 
 
 This function sends a blame message for a user who doesn’t provide an output address.
 
-#### blame_shuffle_failure()
+#### blame_shuffle_failure(accused, hash_value)
 
 This function sends a SHUFFLEFAILURE message.
 
-#### blame_shuffle_and_equivocation_failure()
+#### blame_shuffle_and_equivocation_failure(accused, encryption_key, decryption_key, invalid_packets)
 
 
 This function sends a SHUFFLEANDEQUIVOCATIONFAILURE message.
 
-#### blame_invalid_signature()
+#### blame_invalid_signature(accused)
  
 This function sends a blame message for a user who has an invalid signature.
 
-#### blame_wrong_transaction_signature()
+#### blame_wrong_transaction_signature(accused)
  
 
 This function sends a blame message for a user who has a signature for the wrong transaction.
  
-#### add_encryption_key()
+#### add_encryption_key(ek, change)
 
 This function adds encryption keys at the announcement stage using a serialized encryption key.
 
-#### add_inputs()
+#### add_inputs(inputs)
 
 This functions adds inputs to a new bitcoin, specifying a bitcoin public key and an array of hashes. 
  
@@ -368,9 +368,9 @@ They are as follows:
 
 
 * get_hashes()
-* add_str()
-* add_hash()
-* add_signatures()
+* add_str(string)
+* add_hash(hash_value)
+* add_signatures(signatures)
 * shuffle_packets()
 * get_session()
 * get_number()
