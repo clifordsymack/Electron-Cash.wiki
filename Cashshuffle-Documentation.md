@@ -17,9 +17,9 @@ Cashshuffle plugin contains the number of parts:
 
 This python file contains a single class called Round.  A round is a cycle of coin shuffle protocol (as opposed to the CashShuffle protocol).  Before utilizing this class, the wallet needs to select a coin to shuffle, and then find appropriate mixing partners (aka players) using the CashShuffle server (this happens in the client.py code).  Once the pool of players is set up, the coin shuffle protocol can begin.  
 
-This code is very fundamental to the entire process, as it implements coin shuffle as per the paper: https://crypsys.mmci.uni-saarland.de/projects/CoinShuffle/coinshuffle.pdf  Please note that it is possible to go through several rounds of the coinshuffle protocol for a single shuffle because failed rounds can occur until they have eliminated malicious players.
+This code is very fundamental to the entire process, as it implements coin shuffle as per the [paper](https://crypsys.mmci.uni-saarland.de/projects/CoinShuffle/coinshuffle.pdf). Please note that it is possible to go through several rounds of the coinshuffle protocol for a single shuffle because failed rounds can occur until they have eliminated malicious players.
 
-The Round object is instantiated in the start_protocol function in the ProtocolThread class in client.py.  After being instantiated, the start_protocol function of Round is called, which is the entry point for its functionality.
+The Round object is instantiated in the start_protocol function in the ProtocolThread class in [client.py](#clientpy).  After being instantiated, the start_protocol function of Round is called, which is the entry point for its functionality.
 
 This is a big file, and we can roughly divide it into 6 sections:
  
