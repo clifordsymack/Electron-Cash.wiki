@@ -3,8 +3,8 @@
 ## Overview
 
 Cashshuffle plugin contains the number of parts:
-1. [coin_shuffle.py](##coin_shuffle.py) - this section implement coinshuffle protocol
-2. [messages.py] - this section implement class for making messages for interaction with cashshuffle server and other players
+1. [coin_shuffle.py](#coin_shufflepy) - this section implement coinshuffle protocol
+2. [messages.py](#messagespy) - this section implement class for making messages for interaction with cashshuffle server and other players
 3. `coin.py` - the routines for working with blockchain 
 4. `crypto.py` - the routines for cryptographics issues
 5. `commutator_thread` - the routines for making communication between server and client
@@ -13,7 +13,7 @@ Cashshuffle plugin contains the number of parts:
 8. `servers.json` -  list of servers for shuffling
 9. `messages_pb2` - automatically generated file from protobuf specification. It is used only indirectly via `messages.py`
 
-## coin_shuffle.py
+## [coin_shuffle.py](Electron-Cash/blob/master/plugins/shuffle/coin_shuffle.py)
 
 This python file contains a single class called Round.  A round is a cycle of coin shuffle protocol (as opposed to the CashShuffle protocol).  Before utilizing this class, the wallet needs to select a coin to shuffle, and then find appropriate mixing partners (aka players) using the CashShuffle server (this happens in the client.py code).  Once the pool of players is set up, the coin shuffle protocol can begin.  
 
@@ -276,7 +276,7 @@ A function that checks for messages in the blame phase in the inbox
 
 This function checks if all blame messages from players have the same reason and the accused player is in the players list
 
-## messages.py
+## [messages.py](Electron-Cash/blob/master/plugins/shuffle/messages.py)
 
 This file contains one class, the Messages class.
 
