@@ -398,39 +398,39 @@ They are as follows:
 
 This file contains the Coin class which is a class for interacting with the blockchain.
 
-#### getaddressunspent()
+#### getaddressunspent(address)
 
 This function returns the UTXO list of any address.  In our implementation, this is a walletless server query.  Results are not verified by SPV.
 
-#### check_inputs_for_sufficient_funds()
+#### check_inputs_for_sufficient_funds(inputs, amount)
 
 This function checks the blockchain for sufficient funds on the transaction inputs.  It takes a public key and then gets a list of unspent UTXO, and then calculates the funds available. 
 
-#### get_coins()
+#### get_coins(inputs)
 
 This function returns the coins (utxo) as an object in the wallet based on the public key.
 
-#### make_unsigned_transaction()
+#### make_unsigned_transaction(amount, fee, all_inputs, outputs, changes)
 
 This function generates an unsigned bitcoin transaction.
 
-#### get_transaction_signature()
+#### get_transaction_signature(transaction, inputs, secret_keys)
 
 This function generates a signature for a bitcoin transaction.
 
-#### add_transaction_signatures()
+#### add_transaction_signatures(transaction, signatures)
 
 This function adds signatures (from all players) to a bitcoin transaction.
 
-#### verify_tx_signature()
+#### verify_tx_signature(signature, transaction, verification_key, tx_hash)
 
 This function verifies signatures on a bitcoin transaction.
 
-#### broadcast_transaction()
+#### broadcast_transaction(transaction)
 
 This function broadcasts a transaction to the bitcoin network.
 
-#### verify_signature()
+#### verify_signature(signature, message, verification_key)
 
 This function verifies a message (rather than a transaction) signature.
 
@@ -444,7 +444,7 @@ The ProtocolThread class is responsible for putting a UTXO into a shuffling roun
 
 ### BackgroundShufflingThread class:
 
-#### __init__()
+#### __init__(wallet, network_settings, period=10, logger=None, password=None, watchdog_period=300)
 
 The initialization function.
 
@@ -452,19 +452,19 @@ The initialization function.
 
 This function is the main entry point for this object.  We continuously loop until we get a stop signal, and sleep for a brief pause to prevent overload.  Each time the loop runs, we check every “scale” (every size coin we are shuffling) and call process_protocol_messages to process that size coin.
 
-#### get_coin_for_shuffling()
+#### get_coin_for_shuffling(scale)
 
 This function gets an individual unshuffled coin from the wallet layer for the specified size and returns it as a coin object.
 
-#### stop_protocol_thread()
+#### stop_protocol_thread(scale, message)
 
 This function is responsible for unfreezing a coin associated with this thread.
 
-#### process_protocol_messages()
+#### process_protocol_messages(scale)
 
 This function handles error messages.
 
-#### make_protocol_thread()
+#### make_protocol_thread(coin, scale)
 
 This function gets the public and private key for a coin, grabs an output and change address from the wallet and invokes the CashShuffle protocol by calling the ProtocolThread class.
 
@@ -472,7 +472,7 @@ This function gets the public and private key for a coin, grabs an output and ch
 
 This function loops through the various coin sizes, gets an appropriate coin for shuffling, freezes it in the wallet, and then calls make_protocol_thread to kick off the cash shuffle protocol for that coin.
 
-#### watchdog_checkout()
+#### watchdog_checkout(scale)
 
 This function is responsible for restarting an unresponsive thread.
 
@@ -483,7 +483,7 @@ This function join the background shuffling process with main process of Window 
 ### ProtocolThread class
 
 
-#### not_time_to_die()
+#### not_time_to_die(func)
 
 This is a decorator function used by the next 5 functions in the class to allow terminiation if the ‘done’ event wrapper is set.
 
@@ -519,10 +519,10 @@ This method stops the protocol threads
 
 This method Joins the protocol thread
 
-#### is_protocol_done()
+#### is_protocol_done(pThread)
 
 Check if done
 
-#### keys_from_priv()
+#### keys_from_priv(priv_key)
 
 Returns public key from private key
