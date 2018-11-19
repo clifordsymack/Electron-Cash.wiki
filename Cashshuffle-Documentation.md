@@ -153,7 +153,7 @@ It does the following:
 
 ### Blame handling
 
-#### process_blame_insufficient_funds()
+#### process_blame_insufficient_funds(phase, reason)
 
 
 This function implements processing of messages on blame phase due to insufficient funds from one of the users.  We check for insufficient funds before starting the protocol phases and go immediately to the blame phase and get to this function if this is the case.  
@@ -169,7 +169,7 @@ It does the following:
 4. restart the round with broadcasting the new key
 
 
-#### process_blame_equivocation_failure() 
+#### process_blame_equivocation_failure(phase, reason) 
 
 This function implements processing of messages on blame phase because of equivocation failure.  
 
@@ -186,7 +186,7 @@ It does the following:
 5. Protocol starts without cheater
 
 
-#### process_blame_shuffle_failure()
+#### process_blame_shuffle_failure(phase, reason)
 
  This function process messages on the blame phase reasoned by shuffle failure
  
@@ -198,7 +198,7 @@ It does the follows:
 4. If all hashes is the same it process blame and equivocation failure
 
 
-#### process_blame_shuffle_and_equivocation_failure()
+#### process_blame_shuffle_and_equivocation_failure(phase, reason)
 
  
 This function implements processing of messages in blame and equivocation failure case
@@ -217,8 +217,8 @@ There are some helper functions to fetch the first, last, next, and previous pla
 
 * first_player()
 * last_player()
-* next_player()
-* previous_player()
+* next_player(player=None)
+* previous_player(player=None)
 * last_to_previous()
 
 ### Functions for handling messages
@@ -227,15 +227,15 @@ There are some helper functions to fetch the first, last, next, and previous pla
 
 Check for signature in packets in the messages object.
 
-#### ban_the_liar()
+#### ban_the_liar(accused)
 
 Send message to server for banning the player which verification key is accused 
 
-#### send_message()
+#### send_message(destination=None)
         
 Send the message to specified destination.  If destination not specified, sends to all
 
-#### log_message()
+#### log_message(message)
 
 Sends message from current player to log channel 
 
@@ -259,11 +259,11 @@ This function encrypts the user’s output address
 
 This function is called in phase 2 (shuffling) and checks to see if the cyphertexts are all the same or different.
 
-#### is_inbox_complete()
+#### is_inbox_complete(phase)
 
 This function checks if the inbox for the selected phase is complete.
 
-#### skipped_equivocation_check()
+#### skipped_equivocation_check(accused)
 
 A function which is the exit point for some protocol phases when a blame condition occurs.  It sends a message with a hash of the encryption keys of all the players to the server and then continues to the blame phase.
 
@@ -272,7 +272,7 @@ A function which is the exit point for some protocol phases when a blame conditi
 
 A function that checks for messages in the blame phase in the inbox
 
-#### check_reasons_and_accused()
+#### check_reasons_and_accused(reason)
 
 This function checks if all blame messages from players have the same reason and the accused player is in the players list
 
