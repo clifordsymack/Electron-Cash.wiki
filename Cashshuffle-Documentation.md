@@ -3,8 +3,8 @@
 ## Overview
 
 Cashshuffle plugin contains the number of parts:
-1. `coin_shuffle.py` - this section implement coinshuffle protocol
-2. `messages.py` - this section implement class for making messages for interaction with cashshuffle server and other players
+1. [coin_shuffle.py](##coin_shuffle.py) - this section implement coinshuffle protocol
+2. [messages.py] - this section implement class for making messages for interaction with cashshuffle server and other players
 3. `coin.py` - the routines for working with blockchain 
 4. `crypto.py` - the routines for cryptographics issues
 5. `commutator_thread` - the routines for making communication between server and client
