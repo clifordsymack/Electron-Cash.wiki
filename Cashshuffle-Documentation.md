@@ -63,20 +63,20 @@ This function implements processing of messages on announcement phase (phase #1)
 
  It does the following:
 
-1. Check if inbox is complete (it means player got all messages of announcement phase of the protocol from all other players including himself)
+1. Check if inbox is complete (it means player got all messages of announcement phase of the protocol from all other players including himself).
 
 
-2. Parse the messages in the inbox of announcement phase and extracts encryption keys and change addresses
+2. Parse the messages in the inbox of announcement phase and extracts encryption keys and change addresses.
 
 
-3. If there are all keys a gathered player goes to the next phase (shuffling)
+3. If there are all keys a gathered player goes to the next phase (shuffling).
 
 
 4. If player is first player it encrypt his address and send it to the next player.
 
 #### process_shuffling()
 
-This function implements processing of messages on shuffling phase (phase #2)
+This function implements processing of messages on shuffling phase (phase #2).
 
 It does the following:
 
@@ -94,49 +94,48 @@ It does the following:
 #### process_broadcast_output()
 
 
-This function performs processing of messages on the "Broadcast Outputs" phase (phase #3)
+This function performs processing of messages on the "Broadcast Outputs" phase (phase #3).
 
 It does the following: 
 
-1. Check if message is from the last player (only the last player can broadcast outputs)
+1. Check if message is from the last player (only the last player can broadcast outputs).
 
-2. get outputs from the message
+2. get outputs from the message.
 
 3. Check if players address is in new addresses. If it is not run, skipped_equivocation_check.
 
 4. Set the next phase to go to as ('Equivocation Check').
 
-5. Compute hash of outputs string and broadcast it
+5. Compute hash of outputs string and broadcast it.
 
 
 #### process_equivocation_check()
 
-This function implements processing of messages on Equivocation Check phase(phase # 4)
+This function implements processing of messages on Equivocation Check phase(phase # 4).
 
 It does the following:
 
-1. Check if inbox for this phase is complete
+1. Check if inbox for this phase is complete.
 
+2. Verify if hashes from all players are the same. If it is not goes to the blame phase.
 
-2. Verify if hashes from all players are the same. If it is not goes to the blame phase
+3. If hashes are the same it sets the next phase as  verification and submission phase.
 
-3. If hashes are the same it sets the next phase as  verification and submission phase
-
-4. It makes a unsigned transaction, compute players inputs signature for this tracnsaction and broadcast it
+4. It makes a unsigned transaction, compute players inputs signature for this transaction and broadcast it.
 
 #### process_verification_and_submission()
 
 
-This function implements processing of messages on verification and submission phase (phase # 5)
+This function implements processing of messages on verification and submission phase (phase # 5).
 
 It does the following:
 
 
-1. Check if all players send its signatures
+1. Check if all players send its signatures.
 
 2. Verify the tx signature of all players. If there is a wrong signature go to the blame phase.
 
-3. Make signed transaction and broadcast it
+3. Make signed transaction and broadcast it.
 
 4. Set done flag.
 
@@ -144,12 +143,12 @@ It does the following:
 #### process_blame()
 
 
-This function implements processing the messages on the blame phase (phase # 6)
+This function implements processing the messages on the blame phase (phase # 6).
 
 It does the following:
 
-1. get the blame reason from the blame message
-2. process the message depending on the blame reason by calling one of 4 other functions specific to the blame reason (see blame handling section below)
+1. get the blame reason from the blame message.
+2. process the message depending on the blame reason by calling one of 4 other functions specific to the blame reason (see blame handling section below).
 
 ### Blame handling
 
@@ -161,12 +160,12 @@ This function implements processing of messages on blame phase due to insufficie
 
 It does the following:
 
-1. Ensure that all players share the blame message
-2. Check if blame reason is the same for messages from all players
+1. Ensure that all players share the blame message.
+2. Check if blame reason is the same for messages from all players.
 
-3. Send ban message to server for excluding the player with insufficient funds from round
+3. Send ban message to server for excluding the player with insufficient funds from round.
 
-4. restart the round with broadcasting the new key
+4. restart the round with broadcasting the new key.
 
 
 #### process_blame_equivocation_failure(phase, reason) 
@@ -175,42 +174,40 @@ This function implements processing of messages on blame phase because of equivo
 
 It does the following:
 
-1. Get messages from every player
+1. Get messages from every player.
 
-2. Restore what messages were sent and what messages was received
+2. Restore what messages were sent and what messages was received.
 
-3. Find if some player broadcast not the same values to the different players
+3. Find if some player broadcast not the same values to the different players.
 
-4. If there is a cheater - cheater is banned
+4. If there is a cheater - cheater is banned.
 
-5. Protocol starts without cheater
+5. Protocol starts without cheater.
 
 
 #### process_blame_shuffle_failure(phase, reason)
 
- This function process messages on the blame phase reasoned by shuffle failure
+This function process messages on the blame phase reasoned by shuffle failure.
  
 It does the follows:
  
-1. If message comes from only one player it performs skipped equivocation check
+1. If message comes from only one player it performs skipped equivocation check.
 2. If message comes from all players it check all hashes from all players.
-3. If hashes is not the same it terminates the protocol with error
-4. If all hashes is the same it process blame and equivocation failure
+3. If hashes is not the same it terminates the protocol with error.
+4. If all hashes is the same it process blame and equivocation failure.
 
 
 #### process_blame_shuffle_and_equivocation_failure(phase, reason)
 
  
-This function implements processing of messages in blame and equivocation failure case
+This function implements processing of messages in blame and equivocation failure case.
 
 It does the follows:
         
-1. It got all messages from other players and checking it for correct shuffling
+1. It got all messages from other players and checking it for correct shuffling.
         
-2. If there is a cheater it exclude cheater from players, ban it and starts protocol with key broadcasting
+2. If there is a cheater it exclude cheater from players, ban it and starts protocol with key broadcasting.
       
-
-
 ### Functions for working with players
 
 There are some helper functions to fetch the first, last, next, and previous player, and the “last to previous” which returns players in reverse order from last to previous.
@@ -229,15 +226,15 @@ Check for signature in packets in the messages object.
 
 #### ban_the_liar(accused)
 
-Send message to server for banning the player which verification key is accused 
+Send message to server for banning the player which verification key is accused. 
 
 #### send_message(destination=None)
         
-Send the message to specified destination.  If destination not specified, sends to all
+Send the message to specified destination.  If destination not specified, sends to all.
 
 #### log_message(message)
 
-Sends message from current player to log channel 
+Sends message from current player to log channel. 
 
 ### Misc functions
 
@@ -245,7 +242,7 @@ Sends message from current player to log channel
 #### blame_insufficient_funds()
 
 
-This function is called at the beginning of the process and makes sure that all players have enough funds.  Not to be confused with process_blame_insufficient_funds()
+This function is called at the beginning of the process and makes sure that all players have enough funds.  Not to be confused with process_blame_insufficient_funds().
 
 #### broadcast_new_key()
 
@@ -253,7 +250,7 @@ This function happens whenever we start the new process. It generates a new key 
 
 #### encrypt_new_address()
 
-This function encrypts the user’s output address 
+This function encrypts the user’s output address.
 
 #### different_ciphertexts()
 
@@ -270,11 +267,11 @@ A function which is the exit point for some protocol phases when a blame conditi
 #### check_for_blame()
 
 
-A function that checks for messages in the blame phase in the inbox
+A function that checks for messages in the blame phase in the inbox.
 
 #### check_reasons_and_accused(reason)
 
-This function checks if all blame messages from players have the same reason and the accused player is in the players list
+This function checks if all blame messages from players have the same reason and the accused player is in the players list.
 
 ## [messages.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/messages.py)
 
@@ -287,13 +284,13 @@ This class has a large number of functions.  Some perform core functionality and
 
 #### blame_reason(name)
 
- This method returns the number of blame reason by its name
- It is needed for using with protobuf Blame reasons enumerator
+This method returns the number of blame reason by its name.
+It is needed for using with protobuf Blame reasons enumerator.
 
 
-#### make_greeting(verification_ket, amount)
+#### make_greeting(verification_key, amount)
 
-This method makes a greeting message for entering the pool with verification_key
+This method makes a greeting message for entering the pool with verification_key.
 
 #### form_all_packets(eck, session, number, vk_from, vk_to, phase)
 
@@ -306,7 +303,7 @@ This function sends a general blame message using the verification key of the bl
  
 #### blame_the_liar(accused)
 
-This function sends a specific LIAR message
+This function sends a specific LIAR message.
 
 #### blame_insufficient_funds(offender)
 
@@ -439,11 +436,11 @@ This file contain the one class Crypto which is used for cryptographic tasks in 
 #### generate_key_pair()
 
 This method generate new encryption/decryption keys pair. 
-This keys is used on shuffling phase of the protocol
+This keys is used on shuffling phase of the protocol.
 
 #### export_private_key()
 
-This method exports private key as hex string
+This method exports private key as hex string.
 
 #### restore_from_privkey(secret_string)
 
@@ -487,7 +484,7 @@ This method initialize the Thread. It set the commutator incoming and outcomming
 
 #### debug(obj)
 
-This method put object on logger channel if debug flag is on
+This method put object on logger channel if debug flag is on.
 
 #### connect(host, port) 
 
@@ -502,11 +499,11 @@ This method gently terminate the thread.
 
 #### _send(msg)
 
-This method add specific prefixes, defined in protocol, to the message and send it to the socket 
+This method add specific prefixes, defined in protocol, to the message and send it to the socket.
 
 #### close(self)
 
-This method close the socket
+This method close the socket.
   
 #### _recv(self):
 
@@ -571,15 +568,15 @@ This function tries to register a player on the pool.
 
 #### wait_for _announcement()
 
-This function waits for announcement messages from other pool
+This function waits for announcement messages from other pool.
 
 #### share_the_key()
 
-This method shares the verification keys among the players in the pool
+This method shares the verification keys among the players in the pool.
 
 #### gather_the_keys()
 
-This method gather the verification keys from other players in the pool
+This method gather the verification keys from other players in the pool.
 
 #### start_protocol()
 
@@ -587,23 +584,23 @@ This method starts the Coinshuffle protocol thread via the Round object from coi
 
 #### run()
 
-this method trying to run the round and catch possible problems with it. This method run in the mainloop of Application in qt.py via Thread.start() method
+this method trying to run the round and catch possible problems with it. This method run in the mainloop of Application in qt.py via Thread.start() method.
 
 #### stop()
 
-This method stops the protocol threads
+This method stops the protocol threads.
 
 #### join()
 
-This method Joins the protocol thread
+This method Joins the protocol thread.
 
 #### is_protocol_done(pThread)
 
-Check if done
+Check if done.
 
 #### keys_from_priv(priv_key)
 
-Returns public key from private key
+Returns public key from private key.
 
 ## [qt.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/qt.py)
 
@@ -619,15 +616,15 @@ This method is a hook. It runs firstly on ElectronCash gui initialization and la
 
 #### on_new_window(window)
 
-This method is running every time when new window started in the ElectronCash application (when one open new wallet)
+This method is running every time when new window started in the ElectronCash application (when one open new wallet).
 
-This method ask password on encrypted wallets. It needs the password because it signs the transactions
+This method ask password on encrypted wallets. It needs the password because it signs the transactions.
 
 If it can't get the password it disable the plugin.
 Then it modified the main window coins tab for showing the coin status and also modifying the wallet for for adding necessary functions. Then it starts the background shuffling thread.
 
 NOTE:
-modification of object made "on-fly" with so called monkey patching. We admit this technique as a potentially dangerous. The only reason for using it is attempt to leave the code of the plugin as much as possible in plugin folder without modification of main part of the code of ElectronCash. Later we'll integrate the plugin code in the main part of Application with the best practice available in python  
+modification of object made "on-fly" with so called monkey patching. We admit this technique as a potentially dangerous. The only reason for using it is attempt to leave the code of the plugin as much as possible in plugin folder without modification of main part of the code of ElectronCash. Later we'll integrate the plugin code in the main part of Application with the best practice available in python.  
 
 #### on_close()
 
@@ -635,21 +632,21 @@ This method runs on closing the plugin. It restores the original window properti
 
 #### settings_dialog(window, msg=None)
 
-This method implements settings dialog
+This method implements settings dialog.
 
 #### settings_widget(window)
 
-This method return the widget settings dialog
+This method return the widget settings dialog.
 
 ### Helpers
 
 #### is_coin_shuffled(wallet, coin)
 
-This function checks if selected coin is shuffled in the wallet
+This function checks if selected coin is shuffled in the wallet.
 
 #### get_shuffled_coins(wallet)
 
-This function returns all shuffled coins from the wallet
+This function returns all shuffled coins from the wallet.
 
 #### on_utxo_list_update(utxo_list)
 
@@ -661,7 +658,7 @@ This function process messages from the background Shuffling thread and force up
 
 #### ServerList class
 
-Simple widget for selecting the server for shuffling. It is used in settings_dialog
+Simple widget for selecting the server for shuffling. It is used in settings_dialog.
 
 #### electrum_console_logger class
 
@@ -669,7 +666,7 @@ This is a simple object which read the messages from backgroundShuffling thread 
 
 #### start_background_shuffling(window, network_settings, period = 1, password=None)
 
-This function starts the background shuffling
+This function starts the background shuffling.
 
 #### modify_utxo_list(window)
 
@@ -690,4 +687,3 @@ This function modifying the wallet with new functions.
 #### restore_wallet(wallet)
 
 This function restores original wallet behavior.
-
