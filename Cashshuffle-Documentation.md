@@ -481,7 +481,38 @@ The same as `Channel` but with printing the message which is send. It used for d
 
 ### Commutator
 
+This class describe the Thread for communication with cashshuffle server. It have a standard Thread methods like `__init__`, `run` and `join`. 
 
+#### `__init__`(income, outcome, logger=ChannelWithPrint(), buffsize=4096, timeout=1, switch_timeout=0.1, ssl=False)
+
+This method initialize the Thread. It set the commutator incoming and outcomming channels (`income` and `outcome`), set the logger if needed, specified the buffer size and  timeouts. It is also specified if `SSL` is used on socket or not.
+
+#### debug(obj)
+
+This method put object on logger channel if debug flag is on
+
+#### connect(host, port) 
+
+This method makes a connection to socket on specified host and port. If SSL flag is on it is used SSL for making a socket.
+
+#### run()
+
+This is the main thread loop. This method executes on starting of the Thread. This loop is pretty simple. While `alive` flag is set it continuously check incoming channel for messages and send it to socket in the case of such message. If there is no message on incoming channel it checks if there is something to recv from outcomming channel. If there is nothing to recv it sleeps for a switching time.  
+
+#### join(timeout=None)
+This method gently terminate the thread.
+
+#### _send(msg)
+
+This method add specific prefixes, defined in protocol, to the message and send it to the socket 
+
+#### close(self)
+
+This method close the socket
+  
+#### _recv(self):
+
+This method receives the message from socket, parse it, checks for consistency and returns message without protocol prefixes or None if there is no messages parsed. 
 
 ## [client.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/client.py) 
 
