@@ -6,7 +6,7 @@ Cashshuffle plugin contains the number of parts:
 1. [coin_shuffle.py](#coin_shufflepy) - this section implement coinshuffle protocol
 2. [messages.py](#messagespy) - this section implement class for making messages for interaction with cashshuffle server and other players
 3. [coin.py](#coinpy) - the routines for working with blockchain 
-4. `crypto.py` - the routines for cryptographics issues
+4. [crypto.py](#cryptopy) - the routines for cryptographics issues
 5. `commutator_thread` - the routines for making communication between server and client
 6. [client.py](#clientpy) -  this part rely for integration of cashshuffle with Electron-cash wallet
 7. `qt.py` - implements plugin GUI and general plugin (as a part of Electron-cash) logic
@@ -433,6 +433,39 @@ This function broadcasts a transaction to the bitcoin network.
 #### verify_signature(signature, message, verification_key)
 
 This function verifies a message (rather than a transaction) signature.
+
+## [crytpo.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/crypto.py) 
+
+This file contain the one class Crypto which is used for cryptographic tasks in the plugin. This class contains the next methods:
+
+#### generate_key_pair()
+
+This method generate new encryption/decryption keys pair. 
+This keys is used on shuffling phase of the protocol
+
+#### export_private_key()
+
+This method exports private key as hex string
+
+#### restore_from_privkey(secret_string)
+
+This method restores key pair from private key expressed in a hex form.
+
+#### export_public_key()
+
+This method implements serialization of public key.
+
+#### encrypt(message, pubkey)
+
+This method encrypts message with pubkey.
+
+#### decrypt(message)
+
+This method decrypts message.
+ 
+#### hash(text, algorithm='sha224')
+
+This method implements for hashing the text.
 
 ## [client.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/client.py) 
 
