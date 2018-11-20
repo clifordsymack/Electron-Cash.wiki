@@ -434,7 +434,7 @@ This function broadcasts a transaction to the bitcoin network.
 
 This function verifies a message (rather than a transaction) signature.
 
-## [crytpo.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/crypto.py) 
+## [crypto.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/crypto.py) 
 
 This file contain the one class Crypto which is used for cryptographic tasks in the plugin. This class contains the next methods:
 
