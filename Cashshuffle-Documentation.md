@@ -9,7 +9,7 @@ Cashshuffle plugin contains the number of parts:
 4. [crypto.py](#cryptopy) - the routines for cryptographics issues
 5. [commutator_thread](#commutator_threadpy) - the routines for making communication between server and client
 6. [client.py](#clientpy) -  this part rely for integration of cashshuffle with Electron-cash wallet
-7. `qt.py` - implements plugin GUI and general plugin (as a part of Electron-cash) logic
+7. [qt.py](#qtpy) - implements plugin GUI and general plugin (as a part of Electron-cash) logic
 8. `servers.json` -  list of servers for shuffling
 9. `messages_pb2` - automatically generated file from protobuf specification. It is used only indirectly via `messages.py`
 
@@ -303,8 +303,6 @@ This method forms a packet to send that includes sender and receiver keys, the s
 #### general_blame(reason, accused)
 
 This function sends a general blame message using the verification key of the blame who is accused of blame and the reason for the blame.
-
-
  
 #### blame_the_liar(accused)
 
@@ -606,3 +604,90 @@ Check if done
 #### keys_from_priv(priv_key)
 
 Returns public key from private key
+
+## [qt.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/qt.py)
+
+This file contains the Plugin class and helper functions. Plugin class is derived from BasePlugin class which in turn the part of ElectronCash and designed for implementation of internal plugins. 
+
+### Plugin
+
+Plugin class have two type of methods - hooks and others. Hooks catching the execution of main thread of the application. It is the designed way for plugins add their specific functions. 
+
+#### init_qr(gui)
+
+This method is a hook. It runs firstly on ElectronCash gui initialization and later from ElectronCash main window (for example when you enable _any_ internal plugin). This method  run `on_new_window` method for every window in ElectronCash application.
+
+#### on_new_window(window)
+
+This method is running every time when new window started in the ElectronCash application (when one open new wallet)
+
+This method ask password on encrypted wallets. It needs the password because it signs the transactions
+
+If it can't get the password it disable the plugin.
+Then it modified the main window coins tab for showing the coin status and also modifying the wallet for for adding necessary functions. Then it starts the background shuffling thread.
+
+NOTE:
+modification of object made "on-fly" with so called monkey patching. We admit this technique as a potentially dangerous. The only reason for using it is attempt to leave the code of the plugin as much as possible in plugin folder without modification of main part of the code of ElectronCash. Later we'll integrate the plugin code in the main part of Application with the best practice available in python  
+
+#### on_close()
+
+This method runs on closing the plugin. It restores the original window properties and wallet behavior. 
+
+#### settings_dialog(window, msg=None)
+
+This method implements settings dialog
+
+#### settings_widget(window)
+
+This method return the widget settings dialog
+
+### Helpers
+
+#### is_coin_shuffled(wallet, coin)
+
+This function checks if selected coin is shuffled in the wallet
+
+#### get_shuffled_coins(wallet)
+
+This function returns all shuffled coins from the wallet
+
+#### on_utxo_list_update(utxo_list)
+
+This function update coins status on coin tab of the wallet.
+
+#### update_coin_status(window, coin_name, msg)
+
+This function process messages from the background Shuffling thread and force update of coin status if necessary.
+
+#### ServerList class
+
+Simple widget for selecting the server for shuffling. It is used in settings_dialog
+
+#### electrum_console_logger class
+
+This is a simple object which read the messages from backgroundShuffling thread and rise a pyqtSignal for updating the status of coins. This object is proxy between Qt world and underlying threading. 
+
+#### start_background_shuffling(window, network_settings, period = 1, password=None)
+
+This function starts the background shuffling
+
+#### modify_utxo_list(window)
+
+This function modifying the coins tab for showing the coin statuses.
+
+#### restore_utxo_list(window)
+
+This function restores the coins tab as it was before shuffling.
+
+#### unfreeze_frozen_by_shuffling(wallet)
+
+This function unfreeze coin shuffled in the shuffling process. 
+
+#### modify_wallet(wallet)
+
+This function modifying the wallet with new functions.
+
+#### restore_wallet(wallet)
+
+This function restores original wallet behavior.
+
