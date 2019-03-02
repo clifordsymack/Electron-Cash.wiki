@@ -5,9 +5,9 @@
 Cashshuffle plugin contains the number of parts:
 1. [coin_shuffle.py](#coin_shufflepy) - this section implement coinshuffle protocol
 2. [messages.py](#messagespy) - this section implement class for making messages for interaction with cashshuffle server and other players
-3. [coin.py](#coinpy) - the routines for working with blockchain 
+3. [coin_utils.py](#coin_utilspy) - the routines for working with blockchain 
 4. [crypto.py](#cryptopy) - the routines for cryptographics issues
-5. [commutator_thread](#commutator_threadpy) - the routines for making communication between server and client
+5. [comms.py](#commspy) - the routines for making communication between server and client
 6. [client.py](#clientpy) -  this part rely for integration of cashshuffle with Electron-cash wallet
 7. [qt.py](#qtpy) - implements plugin GUI and general plugin (as a part of Electron-cash) logic
 8. `servers.json` -  list of servers for shuffling
@@ -389,7 +389,7 @@ They are as follows:
 * get_strs()
 * clear_packets()
 
-## [coin.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/coin.py)
+## [coin_utils.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/coin_utils.py)
 
 This file contains the Coin class which is a class for interacting with the blockchain.
 
@@ -462,7 +462,7 @@ This method decrypts message.
 
 This method implements for hashing the text.
 
-## [commutator_thread.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/commutator_thread.py)
+## [comms.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/comms.py)
 
 This file contains 3 classes. Two of them is extensions of standard `Queue` class and one is extension of `Thread` class. 
 
