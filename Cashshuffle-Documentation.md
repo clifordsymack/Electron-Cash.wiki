@@ -3,7 +3,7 @@
 ## Overview
 
 Cashshuffle plugin contains the number of parts:
-1. [coin_shuffle.py](#coin_shufflepy) - this section implement coinshuffle protocol
+1. [round.py](#roundpy) - Home of the class 'Round' which implements a coinshuffle protocol round (a shuffle, as it were).
 2. [messages.py](#messagespy) - this section implement class for making messages for interaction with cashshuffle server and other players
 3. [coin_utils.py](#coin_utilspy) - the routines for working with blockchain 
 4. [crypto.py](#cryptopy) - the routines for cryptographics issues
@@ -13,7 +13,7 @@ Cashshuffle plugin contains the number of parts:
 8. `servers.json` -  list of servers for shuffling
 9. `messages_pb2` - automatically generated file from protobuf specification. It is used only indirectly via `messages.py`
 
-## [coin_shuffle.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/coin_shuffle.py)
+## [round.py](https://github.com/clifordsymack/Electron-Cash/blob/master/plugins/shuffle/round.py)
 
 This python file contains a single class called Round.  A round is a cycle of coin shuffle protocol (as opposed to the CashShuffle protocol).  Before utilizing this class, the wallet needs to select a coin to shuffle, and then find appropriate mixing partners (aka players) using the CashShuffle server (this happens in the client.py code).  Once the pool of players is set up, the coin shuffle protocol can begin.  
 
@@ -515,7 +515,7 @@ This file performs two primary functions, each encapsulated in their own class.
 
 The BackgroundShufflingThread class is responsible for getting unshuffled UTXO from the wallet and initiating a shuffling for each by calling the ProtocolThread class.
 
-The ProtocolThread class is responsible for putting a UTXO into a shuffling round by communicating with the CashShuffle server.  Once a pool of players has been established, the participants can start the CoinShuffle protocol (see coin_shuffle.py).
+The ProtocolThread class is responsible for putting a UTXO into a shuffling round by communicating with the CashShuffle server.  Once a pool of players has been established, the participants can start the CoinShuffle protocol round (see round.py).
 
 ### BackgroundShufflingThread class:
 
@@ -580,7 +580,7 @@ This method gather the verification keys from other players in the pool.
 
 #### start_protocol()
 
-This method starts the Coinshuffle protocol thread via the Round object from coin_shuffle.py
+This method starts the Coinshuffle protocol thread via the Round object from round.py
 
 #### run()
 
